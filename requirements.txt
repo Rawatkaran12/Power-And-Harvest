@@ -1,0 +1,10 @@
+pandas
+openpyxl
+xlsxwriter
+scikit-learn
+matplotlib
+joblib
+pillow
+xgboost
+lightgbm
+statsmodels

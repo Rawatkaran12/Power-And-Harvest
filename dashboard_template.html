@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power & Harvest</title>
+<script>/*__CHART__*/</script>
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--fg:#14202b;--muted:#566677;--line:#dde3ea;--accent:#1f4e78;--hp:#1f9e8f;--up:#d9692f;--uk:#3567a6;--good:#2f7d3a;--warn:#b7791f;--bad:#b83a2e;--soft:#eef2f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--surface:#16202a;--fg:#e7edf3;--muted:#92a3b4;--line:#27343f;--accent:#7fb2e5;--hp:#4dc7b6;--up:#f29a64;--uk:#76a8e4;--good:#62c06f;--warn:#e0b04f;--bad:#ee7b6e;--soft:#1b2732}}
+:root[data-theme="dark"]{--bg:#0e151c;--surface:#16202a;--fg:#e7edf3;--muted:#92a3b4;--line:#27343f;--accent:#7fb2e5;--hp:#4dc7b6;--up:#f29a64;--uk:#76a8e4;--good:#62c06f;--warn:#e0b04f;--bad:#ee7b6e;--soft:#1b2732}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}h1{font-size:26px}h2{font-size:18px;margin:26px 0 10px}h3{font-size:15px;margin-bottom:4px}
+.sub{color:var(--muted);margin:4px 0 16px}nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;font-weight:600}nav a.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font:700 28px "Space Grotesk",sans-serif;color:var(--accent)}.kpi span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box{position:relative;height:290px}.box.tall{height:380px}.note{color:var(--muted);font-size:13px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tw{overflow-x:auto}.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}.pa{background:var(--good);color:var(--bg)}.ps{background:var(--warn);color:var(--bg)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ctl button,.ctl select{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}.ctl button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.sec{display:none}.sec.on{display:block}.tag{font-size:13px;color:var(--muted)}footer{margin-top:30px;color:var(--muted);font-size:12.5px}
+.hl{display:inline-block;padding:3px 10px;border-radius:8px;background:var(--soft);font-weight:600;margin:2px 0 8px;font-size:13.5px}
+</style></head><body><div class="wrap">
+<h1>Power &amp; Harvest</h1>
+<p class="sub">Electricity and agriculture in Uttarakhand, Himachal Pradesh and Uttar Pradesh — Graphic Era Hill University, Team Avengers</p>
+<nav id="nav"><a href="#overview">Overview</a><a href="#electricity">Electricity</a><a href="#agriculture">Agriculture</a></nav>
+
+<section id="overview" class="sec">
+ <div class="kpis" id="kpis"></div>
+ <h2>What the data shows</h2><div class="card"><ul id="finds"></ul></div>
+ <h2>Limits to keep in mind</h2><div class="card"><ul id="limits"></ul></div>
+ <h2>State comparison</h2><div class="card tw"><table id="cmp"></table></div>
+</section>
+
+<section id="electricity" class="sec">
+ <h2>Monthly average daily demand <span class="tag">(MU per day; each panel has its own scale)</span></h2>
+ <div class="grid3"><div class="card"><h3>Himachal Pradesh<span class="pill ps">Synthetic</span></h3><div class="box"><canvas id="m0"></canvas></div></div>
+ <div class="card"><h3>Uttar Pradesh<span class="pill ps">Synthetic</span></h3><div class="box"><canvas id="m1"></canvas></div></div>
+ <div class="card"><h3>Uttarakhand<span class="pill pa">Actual</span></h3><div class="box"><canvas id="m2"></canvas></div></div></div>
+ <h2>Peak demand and supply gap</h2>
+ <div class="grid"><div class="card"><h3>Peak ÷ average daily demand</h3><p class="note">Higher = spikier demand, more standby capacity needed.</p><div class="box"><canvas id="peak"></canvas></div></div>
+ <div class="card"><h3>Supply gap, % of demand</h3><p class="note">Negative = shortage. Uttarakhand reports it only for Jan–Apr.</p><div class="box"><canvas id="gap"></canvas></div></div></div>
+ <h2>Demand statistics</h2><div class="card tw"><table id="est"></table></div>
+ <h2>Model accuracy <span class="tag">(accuracy = 100 − MAPE, test period Aug–Oct 2026)</span></h2>
+ <div class="grid"><div class="card"><h3>All models vs the 90% line</h3><div class="ctl"><label for="scope" class="tag">Scope</label><select id="scope"></select></div><div class="box tall"><canvas id="mod"></canvas></div></div>
+ <div class="card"><h3>Gradient Boosting: actual vs predicted</h3><div class="ctl" id="gbbtn"></div><span class="hl" id="gbacc"></span><div class="box tall"><canvas id="gb"></canvas></div></div></div>
+ <div class="grid" style="margin-top:14px"><div class="card"><h3>What Gradient Boosting relies on</h3><p class="note">Yesterday's demand dominates; weather and population are not in the data.</p><div class="box"><canvas id="gbi"></canvas></div></div>
+ <div class="card"><h3>Reading the accuracy</h3><ul><li>16 of 18 setups score above 90%, but a plain 7-day average scores about the same (92.7%). Models add little beyond "tomorrow looks like this week".</li><li>R² is high only because the three states differ in size. Inside one state it is near zero or negative.</li><li>Gradient Boosting is the pick: at least 90.8% in every state.</li></ul></div></div>
+</section>
+
+<section id="agriculture" class="sec">
+ <h2>States at a glance <span class="pill ps">All synthetic</span></h2><div class="card tw"><table id="ast"></table></div>
+ <h2>Yield and conditions</h2>
+ <div class="grid"><div class="card"><h3>Average yield by crop category</h3><p class="note">Log scale: vegetables and sugarcane yield far more per hectare than cereals.</p><div class="box tall"><canvas id="yc"></canvas></div></div>
+ <div class="card"><h3>Climate risk and pest pressure, % of records</h3><div class="box tall"><canvas id="risk"></canvas></div></div></div>
+ <h2>Model accuracy <span class="tag">(crop yield, 5×5-fold cross-validation, pooled predictions)</span></h2>
+ <div class="grid"><div class="card"><h3>14 models: R² × 100 and accuracy (100 − MAPE)</h3><p class="note">Only Lasso, Extra Trees and Decision Tree pass 90% on R². None passes it on 100 − MAPE.</p><div class="box tall"><canvas id="am"></canvas></div></div>
+ <div class="card"><h3>Extra Trees: predicted vs actual yield</h3><p class="note">Log–log. Dashed line = perfect prediction.</p><div class="box tall"><canvas id="sc"></canvas></div></div></div>
+ <div class="grid" style="margin-top:14px"><div class="card"><h3>Extra Trees accuracy by state</h3><div class="box"><canvas id="ea"></canvas></div></div>
+ <div class="card"><h3>What Extra Trees relies on</h3><p class="note">Mostly crop identity, not weather or soil.</p><div class="box"><canvas id="ei"></canvas></div></div></div>
+</section>
+<footer>Only Uttarakhand electricity data is actual government data. Himachal Pradesh, Uttar Pradesh and all agriculture figures are synthetic, so results show how the method works, not real state performance.</footer>
+</div>
+<script>
+const D=/*__DATA__*/null;const S=["Himachal Pradesh","Uttar Pradesh","Uttarakhand"];
+const $=id=>document.getElementById(id);let CH={},built={};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col=s=>css(s==="Himachal Pradesh"?"--hp":s==="Uttar Pradesh"?"--up":"--uk");
+const f=(v,n=1)=>v==null?"–":Number(v).toLocaleString("en-IN",{maximumFractionDigits:n});
+function mk(id,cfg){if(CH[id])CH[id].destroy();const o=cfg.options=cfg.options||{};o.responsive=true;o.maintainAspectRatio=false;o.animation=false;
+ const tc=css("--muted"),gc=css("--line");o.scales=o.scales||{};for(const k in o.scales){const s=o.scales[k];s.ticks=Object.assign({color:tc},s.ticks||{});s.grid=Object.assign({color:gc},s.grid||{});if(s.title)s.title.color=tc}
+ o.plugins=o.plugins||{};o.plugins.legend=Object.assign({labels:{color:css("--fg"),boxWidth:12}},o.plugins.legend||{});CH[id]=new Chart($(id),cfg)}
+const line90=(x)=>({id:"l90",afterDatasetsDraw(c){const s=c.scales[x];const px=s.getPixelForValue(90),a=c.chartArea,g=c.ctx;g.save();g.strokeStyle=css("--bad");g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(px,a.top);g.lineTo(px,a.bottom);g.stroke();g.fillStyle=css("--bad");g.font="11px sans-serif";g.fillText("90%",px+3,a.top+10);g.restore()}});
+const pill=a=>`<span class="pill ${a?"pa":"ps"}">${a?"Actual":"Synthetic"}</span>`;
+function hbar(id,rows,xmin,x,cf){mk(id,{type:"bar",data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(cf),borderRadius:3}]},options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>f(c.raw,2)}}},scales:{x:{min:xmin,max:x}}},plugins:xmin>=0&&x===100?[line90("x")]:[]})}
+function overview(){const u=D.stats[2],gb=D.gb_acc["ALL STATES"];
+ $("kpis").innerHTML=[[D.stats.reduce((s,x)=>s+x.days,0),"daily electricity records, 3 states"],[D.agri_state.reduce((s,x)=>s+x.n,0),"crop-district records, 3 states"],[D.n_above90+" of "+D.n_models,"electricity models above 90% accuracy"],[f(gb.acc)+"%","best pick: Gradient Boosting, electricity"]].map(k=>`<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ $("finds").innerHTML=[`Uttar Pradesh uses the most electricity (about ${f(D.stats[1].mean,0)} MU a day), roughly ${f(D.stats[1].mean/D.stats[2].mean,0)}× Uttarakhand.`,`Demand peaks on a few days: the peak is ${f(D.stats[0].ratio,2)}× the average in Himachal Pradesh, ${f(D.stats[1].ratio,2)}× in Uttar Pradesh and ${f(u.ratio,2)}× in Uttarakhand.`,`Gradient Boosting predicts daily demand to ${f(gb.acc)}% accuracy overall and above 90% in every state.`,`For crop yield, Extra Trees explains about 90% of the variation (R² 0.904), mainly by recognising which crop it is.`].map(t=>`<li>${t}</li>`).join("");
+ $("limits").innerHTML=["Only Uttarakhand electricity is real data. The other two states and all agriculture are synthetic.","A simple 7-day average is as accurate (92.7%) as the best models, so the 90% target is easy for electricity.","Uttarakhand has no May–June data, October stops at the 14th, and from July only 6 of 11 measures are reported.","No population or distribution-loss data exists in the files, so per-capita use and losses are not computed.","Climate-risk and pest classification is close to guessing (about 40%, chance is 33%)."].map(t=>`<li>${t}</li>`).join("");
+ $("cmp").innerHTML="<tr><th>State</th><th>Data</th><th>Days</th><th>Avg demand (MU/day)</th><th>Peak (MU)</th><th>Peak ÷ avg</th><th>Crop records</th><th>Avg yield (kg/ha)</th></tr>"+D.stats.map((s,i)=>`<tr><td>${s.state}</td><td>${s.actual?"Actual":"Synthetic"}</td><td>${s.days}</td><td>${f(s.mean)}</td><td>${f(s.max)}</td><td>${f(s.ratio,2)}</td><td>${D.agri_state[i].n}</td><td>${f(D.agri_state[i].yld,0)}</td></tr>`).join("")}
+function elec(){
+ S.forEach((s,i)=>mk("m"+i,{type:"line",data:{labels:D.months,datasets:[{data:D.monthly[s],borderColor:col(s),backgroundColor:col(s),tension:.25,pointRadius:3,spanGaps:false}]},options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:"MU per day"}}}}}));
+ mk("peak",{type:"bar",data:{labels:S,datasets:[{data:D.stats.map(s=>s.ratio),backgroundColor:S.map(col),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{min:1}}}});
+ mk("gap",{type:"bar",data:{labels:S,datasets:[{data:D.stats.map(s=>s.gap),backgroundColor:S.map(col),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:"% of demand"}}}}});
+ $("est").innerHTML="<tr><th>State</th><th>Days</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th><th>Std dev</th><th>Peak day</th><th>Shortage days</th></tr>"+D.stats.map(s=>`<tr><td>${s.state}${pill(s.actual)}</td><td>${s.days}</td><td>${f(s.mean)}</td><td>${f(s.median)}</td><td>${f(s.min)}</td><td>${f(s.max)}</td><td>${f(s.std)}</td><td>${s.peak_date}</td><td>${s.short_days} of ${s.gap_n}</td></tr>`).join("");
+ if(!$("scope").options.length){["Overall"].concat(S).forEach(x=>$("scope").add(new Option(x==="Overall"?"All states together":x,x)));$("scope").onchange=models;
+  }
+ models();gbp(window.gbs||"Himachal Pradesh");
+ hbar("gbi",D.gb_imp,0,undefined,()=>css("--accent"))}
+function models(){const sc=$("scope").value||"Overall";const rows=(sc==="Overall"?D.models:D.model_state[sc]).slice().sort((a,b)=>a[1]-b[1]);hbar("mod",rows,50,100,r=>r[1]>=90?css("--good"):css("--warn"))}
+function gbp(s){window.gbs=s;$("gbbtn").innerHTML="";S.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.className=x===s?"on":"";b.onclick=()=>gbp(x);$("gbbtn").appendChild(b)});
+ const g=D.gb_acc[s];$("gbacc").textContent=`Accuracy ${f(g.acc)}% · average error ${f(g.mae)} MU · ${g.n} test days`;const p=D.gb_pred[s];
+ mk("gb",{type:"line",data:{labels:p.d,datasets:[{label:"Actual",data:p.a,borderColor:css("--fg"),pointRadius:0,borderWidth:1.6},{label:"Predicted",data:p.p,borderColor:col(s),pointRadius:0,borderWidth:1.8,borderDash:[5,3]}]},options:{interaction:{mode:"index",intersect:false},scales:{x:{ticks:{maxTicksLimit:8}},y:{title:{display:true,text:"MU per day"}}}}})}
+function agri(){
+ $("ast").innerHTML="<tr><th>State</th><th>Records</th><th>Area (ha)</th><th>Production (t)</th><th>Avg yield (kg/ha)</th></tr>"+D.agri_state.map(s=>`<tr><td>${s.state}</td><td>${s.n}</td><td>${f(s.area,0)}</td><td>${f(s.prod,0)}</td><td>${f(s.yld,0)}</td></tr>`).join("");
+ mk("yc",{type:"bar",data:{labels:D.cats,datasets:S.map(s=>({label:s,data:D.yield_cat[s],backgroundColor:col(s),borderRadius:3}))},options:{scales:{y:{type:"logarithmic",title:{display:true,text:"kg/ha (log)"}}}}});
+ const rk=l=>/low/i.test(l)?0:/high/i.test(l)?2:1;const sh=["#4c9a5a","#d9a441","#c4553f"],sh2=["#8fb8de","#5d8fc4","#2f5f94"];const ds=[];
+ D.climate.levels.forEach((l,i)=>ds.push({label:"Climate: "+l,stack:"c",data:S.map(s=>D.climate.data[s][i]),backgroundColor:sh[rk(l)]}));
+ D.pest.levels.forEach((l,i)=>ds.push({label:"Pest: "+l,stack:"p",data:S.map(s=>D.pest.data[s][i]),backgroundColor:sh2[rk(l)]}));
+ mk("risk",{type:"bar",data:{labels:S,datasets:ds},options:{scales:{x:{stacked:true},y:{stacked:true,max:100,title:{display:true,text:"% of records"}}},plugins:{legend:{labels:{font:{size:10}}}}}});
+ const am=D.agri_models.slice().sort((a,b)=>a[1]-b[1]);
+ mk("am",{type:"bar",data:{labels:am.map(r=>r[0]),datasets:[{label:"R² × 100",data:am.map(r=>Math.max(0,r[1]*100)),backgroundColor:css("--accent"),borderRadius:3},{label:"Accuracy (100 − MAPE)",data:am.map(r=>r[2]),backgroundColor:css("--up"),borderRadius:3}]},options:{indexAxis:"y",scales:{x:{min:0,max:100}}},plugins:[line90("x")]});
+ const sc=S.map(s=>({label:s,data:D.et_scatter[s].map(r=>({x:r[0],y:r[1],c:r[2]})),backgroundColor:col(s),pointRadius:4}));
+ sc.push({label:"Perfect",type:"line",data:[{x:100,y:100},{x:200000,y:200000}],borderColor:css("--muted"),borderDash:[6,4],pointRadius:0,borderWidth:1.2});
+ mk("sc",{type:"scatter",data:{datasets:sc},options:{scales:{x:{type:"logarithmic",title:{display:true,text:"Actual yield (kg/ha)"}},y:{type:"logarithmic",title:{display:true,text:"Predicted yield (kg/ha)"}}},plugins:{tooltip:{callbacks:{label:c=>`${c.raw.c||""}: actual ${f(c.raw.x,0)}, predicted ${f(c.raw.y,0)}`}}}}});
+ mk("ea",{type:"bar",data:{labels:D.et_acc.map(r=>r[0]),datasets:[{label:"R² × 100",data:D.et_acc.map(r=>r[1]),backgroundColor:css("--accent"),borderRadius:3},{label:"Accuracy (100 − MAPE)",data:D.et_acc.map(r=>r[2]),backgroundColor:css("--up"),borderRadius:3}]},options:{scales:{y:{min:50,max:100}}},plugins:[{id:"h",afterDatasetsDraw(c){const s=c.scales.y,a=c.chartArea,g=c.ctx,py=s.getPixelForValue(90);g.save();g.strokeStyle=css("--bad");g.setLineDash([5,4]);g.beginPath();g.moveTo(a.left,py);g.lineTo(a.right,py);g.stroke();g.restore()}}]});
+ hbar("ei",D.et_imp.slice().reverse(),0,undefined,()=>css("--accent"))}
+const R={overview,electricity:elec,agriculture:agri};
+function show(){const h=(location.hash||"#overview").slice(1);const t=R[h]?h:"overview";document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id===t));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+t));
+ if(!built[t]){requestAnimationFrame(()=>{R[t]();built[t]=1})}}
+function rebuild(){built={};show()}
+addEventListener("hashchange",show);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rebuild);new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+Chart.defaults.font.family="Inter,system-ui,sans-serif";show();
+</script></body></html>
